@@ -1,0 +1,403 @@
+.game-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #a9d5ec;
+  touch-action: none;
+}
+
+.game-container canvas {
+  display: block;
+}
+
+.game-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: #fff;
+  pointer-events: none;
+}
+
+.game-title {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 60%);
+}
+
+.game-title h1 {
+  margin: 0;
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: 2px;
+}
+
+.game-title p {
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+
+.game-controls {
+  position: absolute;
+  bottom: 28px;
+  left: 32px;
+  padding: 14px 18px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: rgb(25 35 25 / 75%);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.game-controls strong {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.game-controls p {
+  margin: 7px 0 0;
+  font-size: 12px;
+}
+
+.game-controls span {
+  opacity: 0.7;
+}
+
+.game-controls kbd,
+.visit-prompt kbd {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 12%);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+}
+
+.visit-prompt {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 12px 14px 12px 18px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 12px;
+  background: rgb(22 29 22 / 88%);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.visit-prompt-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.visit-prompt-copy span,
+.portfolio-modal-header span {
+  color: #d7bc7c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.visit-prompt-copy strong {
+  font-size: 14px;
+}
+
+.visit-prompt button,
+.return-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #d5bd85;
+  border-radius: 7px;
+  background: #d5bd85;
+  color: #282116;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.visit-prompt button:hover,
+.return-button:hover {
+  transform: translateY(-1px);
+  background: #e8d5a5;
+}
+
+.visit-prompt button kbd {
+  border-color: rgb(40 33 22 / 24%);
+  background: rgb(40 33 22 / 8%);
+}
+
+.portfolio-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(11 16 13 / 62%);
+  pointer-events: auto;
+}
+
+.portfolio-modal {
+  width: min(520px, 100%);
+  padding: clamp(22px, 5vw, 36px);
+  border: 1px solid #c9ad6f;
+  border-radius: 15px;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 28%), transparent 48%),
+    #f0e5c9;
+  box-shadow: 0 22px 80px rgb(0 0 0 / 42%);
+  color: #302719;
+  pointer-events: auto;
+}
+
+.portfolio-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.portfolio-modal-header button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgb(48 39 25 / 22%);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.portfolio-modal h2 {
+  margin: 22px 0 10px;
+  color: #302719;
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 5vw, 36px);
+}
+
+.portfolio-modal > p {
+  margin: 0;
+  color: #514633;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.portfolio-modal-note {
+  margin-top: 20px;
+  padding: 13px 15px;
+  border-left: 3px solid #9a7734;
+  background: rgb(125 94 44 / 9%);
+  color: #625338;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.portfolio-modal-note code {
+  font-size: 0.95em;
+}
+
+.return-button {
+  margin-top: 22px;
+}
+
+.touch-controls,
+.orientation-notice {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: landscape),
+  (pointer: coarse) and (orientation: landscape) {
+  .game-title {
+    top: 12px;
+    left: 18px;
+  }
+
+  .game-title h1 {
+    font-size: 15px;
+  }
+
+  .game-title p {
+    font-size: 11px;
+  }
+
+  .game-controls {
+    display: none;
+  }
+
+  .visit-prompt {
+    top: 12px;
+    right: 18px;
+    bottom: auto;
+    left: auto;
+    gap: 10px;
+    max-width: 46%;
+    padding: 8px 10px;
+    transform: none;
+  }
+
+  .visit-prompt-copy span {
+    font-size: 8px;
+  }
+
+  .visit-prompt-copy strong {
+    font-size: 11px;
+  }
+
+  .visit-prompt button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .touch-controls {
+    position: absolute;
+    inset: auto 0 max(14px, env(safe-area-inset-bottom)) 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 max(18px, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+
+  .touch-dpad {
+    display: grid;
+    grid-template: repeat(3, 54px) / repeat(3, 54px);
+    gap: 4px;
+    pointer-events: auto;
+  }
+
+  .touch-dpad button,
+  .touch-visit-button {
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 38%);
+    background: rgb(25 35 25 / 68%);
+    color: #fff;
+    font: inherit;
+    font-size: 26px;
+    font-weight: 700;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .touch-dpad button {
+    border-radius: 14px;
+  }
+
+  .touch-dpad button.is-pressed {
+    background: rgb(207 181 119 / 85%);
+    color: #282116;
+  }
+
+  .touch-visit-button {
+    width: 76px;
+    height: 76px;
+    margin: 0 3px 4px 0;
+    border-color: #d5bd85;
+    border-radius: 50%;
+    background: rgb(123 91 44 / 88%);
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    pointer-events: auto;
+  }
+
+  .touch-visit-button:disabled {
+    opacity: 0.68;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait),
+  (pointer: coarse) and (orientation: portrait) {
+  .orientation-notice {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 24px;
+    background: rgb(18 25 19 / 93%);
+    color: #f5ecd8;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .orientation-notice span {
+    margin-bottom: 12px;
+    color: #d5bd85;
+    font-size: 52px;
+    line-height: 1;
+  }
+
+  .orientation-notice strong {
+    font-family: Georgia, serif;
+    font-size: 24px;
+  }
+
+  .orientation-notice p {
+    margin: 10px 0 0;
+    color: #d0c8b7;
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch-dpad {
+    grid-template: repeat(3, 44px) / repeat(3, 44px);
+    gap: 3px;
+  }
+
+  .touch-visit-button {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .game-title {
+    top: 20px;
+    left: 20px;
+  }
+
+  .game-controls {
+    bottom: 20px;
+    left: 20px;
+  }
+
+  .visit-prompt {
+    bottom: 116px;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .visit-prompt-copy strong {
+    font-size: 12px;
+  }
+
+  .visit-prompt button {
+    min-height: 38px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}
