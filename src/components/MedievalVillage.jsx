@@ -1,10 +1,17 @@
-import { useEffect, useMemo } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { portfolioPlaces } from './portfolioPlaces';
 
 const MODEL_ROOT = '/models/medieval';
+const TREES_ROOT = '/models/trees';
+const HOUSE_RENDER_DISTANCE = 160;
+const TREE_RENDER_DISTANCE = 105;
+
+portfolioPlaces.forEach(({ model, modelFolder }) => {
+  useGLTF.preload(`${modelFolder}/${model}.glb`);
+});
 
 const trailPoints = [
   [0, 18],
@@ -29,31 +36,64 @@ const trailPoints = [
   [17, -216],
   [18, -228],
   [18, -240],
+  [12, -254],
+  [4, -267],
+  [-7, -279],
+  [-14, -292],
+  [-12, -305],
+  [-6, -318],
+  [-10, -332],
+  [-18, -345],
+  [-15, -358],
+  [-7, -371],
+  [3, -383],
+  [12, -396],
 ];
 
 const trees = [
   { type: 'pine', position: [-9, 0, -9] },
+  { type: 'Pine', folder: TREES_ROOT, position: [-22, 0, -24] },
+  { type: 'Pine', folder: TREES_ROOT, position: [22, 0, 0] },
+  { type: 'Pine', folder: TREES_ROOT, position: [40, 0, -10] },
+  { type: 'Pine', folder: TREES_ROOT, position: [55, 0, 0] },
   { type: 'birch', position: [10, 0, -15] },
   { type: 'oak', position: [-10, 0, -29] },
   { type: 'apple-tree', position: [10, 0, -36] },
   { type: 'pine', position: [-10, 0, -48] },
   { type: 'oak', position: [14, 0, -55] },
+  { type: 'Pine', folder: TREES_ROOT, position: [28, 0, -47] },
   { type: 'birch', position: [30, 0, -62] },
   { type: 'pine', position: [9, 0, -73] },
+  { type: 'Pine', folder: TREES_ROOT, position: [-25, 0, -83] },
   { type: 'apple-tree', position: [30, 0, -87] },
-  { type: 'oak', position: [29, 0, -105] },
+  { type: 'oak', position: [39, 0, -121] },
+  { type: 'Pine', folder: TREES_ROOT, position: [35, 0, -116] },
   { type: 'birch', position: [8, 0, -116] },
   { type: 'pine', position: [25, 0, -124] },
   { type: 'dead-tree', position: [-24, 0, -136] },
+  { type: 'Pine', folder: TREES_ROOT, position: [34, 0, -146] },
   { type: 'apple-tree', position: [1, 0, -148] },
   { type: 'birch', position: [-30, 0, -158] },
   { type: 'pine', position: [-7, 0, -178] },
   { type: 'oak', position: [-29, 0, -185] },
+  { type: 'Pine', folder: TREES_ROOT, position: [-34, 0, -198] },
   { type: 'apple-tree', position: [2, 0, -192] },
   { type: 'birch', position: [27, 0, -202] },
   { type: 'pine', position: [8, 0, -218] },
   { type: 'oak', position: [30, 0, -233] },
   { type: 'pine', position: [5, 0, -246] },
+  { type: 'Pine', folder: TREES_ROOT, position: [-15, 0, -259] },
+  { type: 'pine', position: [17, 0, -270] },
+  { type: 'birch', position: [-25, 0, -277] },
+  { type: 'Pine', folder: TREES_ROOT, position: [17, 0, -289] },
+  { type: 'oak', position: [-29, 0, -298] },
+  { type: 'Pine', folder: TREES_ROOT, position: [5, 0, -313] },
+  { type: 'apple-tree', position: [-26, 0, -326] },
+  { type: 'birch', position: [8, 0, -338] },
+  { type: 'Pine', folder: TREES_ROOT, position: [-29, 0, -350] },
+  { type: 'oak', position: [8, 0, -361] },
+  { type: 'Pine', folder: TREES_ROOT, position: [27, 0, -380] },
+  { type: 'dead-tree', position: [-23, 0, -390] },
 ];
 
 const details = [
@@ -99,23 +139,34 @@ const villageProps = [
   { src: 'barrel', position: [14, 0, -107], rotation: [0, 0.4, 0] },
   { src: 'bench', position: [-10, 0, -166], rotation: [0, Math.PI / 2, 0] },
   { src: 'signpost', position: [17, 0, -119], rotation: [0, Math.PI, 0] },
-  { src: 'bridge-plank', position: [-5, 0, -136], rotation: [0, Math.PI / 2, 0] },
   { src: 'fence', position: [-25, 0, -161], rotation: [0, Math.PI / 2, 0] },
   { src: 'fence', position: [-25, 0, -165], rotation: [0, Math.PI / 2, 0] },
   { src: 'apple-tree', position: [30, 0, -226], scale: 1.1 },
   { src: 'bench', position: [25, 0, -228], rotation: [0, -Math.PI / 2, 0] },
   { src: 'signpost', position: [12, 0, -218] },
   { src: 'barrel', position: [12, 0, -238] },
+  { src: 'Old Bridge', folder: TREES_ROOT, position: [3, 0.75, -136], rotation: [0, Math.PI / 4, 0] },
+  { src: 'Pond', folder: TREES_ROOT, position: [25, -0.5, -160], scale: 0.09 },
+  { src: 'Pine Trees', folder: TREES_ROOT, position: [42, 0, -64], scale: 10 },
+  { src: 'Pine Trees', folder: TREES_ROOT, position: [-44, 0, -165], scale: 10 },
+  { src: 'Pine Trees', folder: TREES_ROOT, position: [43, 0, -266], scale: 10 },
+  { src: 'Pine Trees', folder: TREES_ROOT, position: [-42, 0, -355], scale: 10 },
+  { src: 'Mountainton', folder: TREES_ROOT, position: [-68, 11, -75], scale: 38 },
+  { src: 'Mountainton', folder: TREES_ROOT, position: [68, 11, -155], scale: 38 },
+  { src: 'Mountainton', folder: TREES_ROOT, position: [-68, 11, -235], scale: 38 },
+  { src: 'Mountainton', folder: TREES_ROOT, position: [68, 11, -315], scale: 38 },
+  { src: 'Mountainton', folder: TREES_ROOT, position: [-68, 11, -395], scale: 38 },
 ];
 
 function Model({
   src,
+  folder = MODEL_ROOT,
   position,
   rotation = [0, 0, 0],
   scale = 1,
   castShadow = false,
 }) {
-  const { scene } = useGLTF(`${MODEL_ROOT}/${src}.glb`);
+  const { scene } = useGLTF(`${folder}/${src}.glb`);
   const model = useMemo(() => scene.clone(true), [scene]);
 
   useEffect(() => {
@@ -192,134 +243,8 @@ function Trail() {
   );
 }
 
-function ProceduralHouse({ style }) {
-  const palette = useMemo(() => {
-    const colors = {
-      workshop: {
-        walls: '#a66f45',
-        roof: '#54392e',
-        stone: '#797363',
-        door: '#493021',
-      },
-      tower: {
-        walls: '#8b7660',
-        roof: '#53664e',
-        stone: '#615d54',
-        door: '#392b21',
-      },
-      guildhall: {
-        walls: '#d2bd8e',
-        roof: '#74463d',
-        stone: '#807769',
-        door: '#493021',
-      },
-    }[style];
-
-    return {
-      walls: new THREE.MeshStandardMaterial({ color: colors.walls, roughness: 0.95 }),
-      roof: new THREE.MeshStandardMaterial({ color: colors.roof, roughness: 1 }),
-      stone: new THREE.MeshStandardMaterial({ color: colors.stone, roughness: 1 }),
-      door: new THREE.MeshStandardMaterial({ color: colors.door, roughness: 1 }),
-      wood: new THREE.MeshStandardMaterial({ color: '#49372a', roughness: 1 }),
-      glass: new THREE.MeshStandardMaterial({
-        color: '#e8b864',
-        emissive: '#6f4a1f',
-        emissiveIntensity: 0.25,
-      }),
-    };
-  }, [style]);
-
-  useEffect(
-    () => () => Object.values(palette).forEach((material) => material.dispose()),
-    [palette],
-  );
-
-  if (style === 'tower') {
-    return (
-      <group>
-        <mesh position={[0, 3, 0]} castShadow material={palette.walls}>
-          <cylinderGeometry args={[3.3, 3.8, 6, 8]} />
-        </mesh>
-        <mesh position={[0, 7.1, 0]} castShadow material={palette.roof}>
-          <coneGeometry args={[4.2, 3, 8]} />
-        </mesh>
-        <mesh position={[0, 1.25, 3.45]} material={palette.door}>
-          <boxGeometry args={[1.3, 2.5, 0.16]} />
-        </mesh>
-        <mesh position={[-1.35, 4, 3.05]} material={palette.glass}>
-          <boxGeometry args={[0.65, 0.9, 0.18]} />
-        </mesh>
-        <mesh position={[1.35, 4, 3.05]} material={palette.glass}>
-          <boxGeometry args={[0.65, 0.9, 0.18]} />
-        </mesh>
-        <mesh position={[0, 0.35, 0]} material={palette.stone}>
-          <cylinderGeometry args={[3.85, 3.85, 0.7, 8]} />
-        </mesh>
-      </group>
-    );
-  }
-
-  const guildhall = style === 'guildhall';
-  const width = guildhall ? 9 : 7.5;
-  const depth = guildhall ? 7 : 6;
-  const wallHeight = guildhall ? 4.7 : 4;
-
-  return (
-    <group>
-      <mesh position={[0, 0.35, 0]} castShadow material={palette.stone}>
-        <boxGeometry args={[width + 0.5, 0.7, depth + 0.5]} />
-      </mesh>
-      <mesh position={[0, wallHeight / 2 + 0.6, 0]} castShadow material={palette.walls}>
-        <boxGeometry args={[width, wallHeight, depth]} />
-      </mesh>
-      <mesh
-        position={[-width * 0.24, wallHeight + 1.15, 0]}
-        rotation={[0, 0, 0.52]}
-        castShadow
-        material={palette.roof}
-      >
-        <boxGeometry args={[width * 0.62, 0.3, depth + 0.5]} />
-      </mesh>
-      <mesh
-        position={[width * 0.24, wallHeight + 1.15, 0]}
-        rotation={[0, 0, -0.52]}
-        castShadow
-        material={palette.roof}
-      >
-        <boxGeometry args={[width * 0.62, 0.3, depth + 0.5]} />
-      </mesh>
-      <mesh position={[0, 1.85, depth / 2 + 0.08]} material={palette.door}>
-        <boxGeometry args={[1.35, 2.5, 0.18]} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh
-          key={`window-${side}`}
-          position={[side * width * 0.28, 2.75, depth / 2 + 0.1]}
-          material={palette.glass}
-        >
-          <boxGeometry args={[0.85, 0.9, 0.16]} />
-        </mesh>
-      ))}
-      <mesh position={[width * 0.3, wallHeight + 2.3, -depth * 0.2]} material={palette.stone}>
-        <boxGeometry args={[0.8, 2.7, 0.9]} />
-      </mesh>
-      <mesh position={[0, 0.6, depth / 2 + 0.15]} material={palette.wood}>
-        <boxGeometry args={[width * 0.88, 0.16, 0.18]} />
-      </mesh>
-      {guildhall && (
-        <mesh position={[0, wallHeight + 0.15, 0]} castShadow material={palette.walls}>
-          <boxGeometry args={[width * 0.54, 1.7, depth * 0.48]} />
-        </mesh>
-      )}
-    </group>
-  );
-}
-
 function House({ place }) {
-  const isCottage = place.model === 'cottage';
-  const halfWidth = isCottage ? 3.4 : place.model === 'guildhall' ? 5 : 4;
-  const halfDepth = isCottage ? 3.5 : place.model === 'tower' ? 3.8 : 3.8;
-  const halfHeight = isCottage ? 3.65 : place.model === 'tower' ? 5 : 3.5;
+  const [halfWidth, halfHeight, halfDepth] = place.collider;
 
   return (
     <RigidBody
@@ -332,26 +257,25 @@ function House({ place }) {
         args={[halfWidth, halfHeight, halfDepth]}
         position={[0, halfHeight, 0]}
       />
-      {isCottage ? (
-        <Model
-          src="cottage"
-          position={[-3, 0, 3]}
-          castShadow
-        />
-      ) : (
-        <ProceduralHouse style={place.model} />
-      )}
+      <Model
+        src={place.model}
+        folder={place.modelFolder}
+        position={place.modelOffset ?? [0, 0, 0]}
+        scale={place.modelScale ?? 1}
+        castShadow
+      />
     </RigidBody>
   );
 }
 
-function Tree({ type, position }) {
+function Tree({ type, folder = MODEL_ROOT, position }) {
   const heights = {
     pine: 7,
     oak: 4.5,
     birch: 7,
     'apple-tree': 5,
     'dead-tree': 7,
+    Pine: 7,
   };
   const height = heights[type] ?? 5;
 
@@ -361,29 +285,39 @@ function Tree({ type, position }) {
         args={[0.35, height / 2, 0.35]}
         position={[0, height / 2, 0]}
       />
-      <Model src={type} position={[0, 0, 0]} castShadow />
+      <Model src={type} folder={folder} position={[0, 0, 0]} castShadow />
     </RigidBody>
   );
 }
 
 export default function MedievalVillage({ playerPosition }) {
-  const visiblePlace = useMemo(
-    () => portfolioPlaces.reduce((closest, place) => {
-      const distance = Math.hypot(
+  const visiblePlaces = useMemo(
+    () => portfolioPlaces.filter((place) => (
+      Math.hypot(
         playerPosition.x - place.position[0],
         playerPosition.z - place.position[2],
-      );
-      if (!closest || distance < closest.distance) return { place, distance };
-      return closest;
-    }, null)?.place,
+      ) <= HOUSE_RENDER_DISTANCE
+    )),
     [playerPosition],
   );
+  const visibleTrees = useMemo(
+    () => trees.filter(({ position }) => (
+      Math.hypot(playerPosition.x - position[0], playerPosition.z - position[2])
+      <= TREE_RENDER_DISTANCE
+    )),
+    [playerPosition],
+  );
+
   return (
     <group>
       <Trail />
-      {visiblePlace && <House key={visiblePlace.id} place={visiblePlace} />}
+      {visiblePlaces.map((place) => (
+        <Suspense key={place.id} fallback={null}>
+          <House place={place} />
+        </Suspense>
+      ))}
 
-      {trees.map((tree, index) => (
+      {visibleTrees.map((tree, index) => (
         <Tree key={`${tree.type}-${index}`} {...tree} />
       ))}
 
@@ -401,6 +335,7 @@ export default function MedievalVillage({ playerPosition }) {
         <Model
           key={`village-prop-${index}`}
           src={prop.src}
+          folder={prop.folder}
           position={prop.position}
           rotation={prop.rotation}
           scale={prop.scale}

@@ -1,9 +1,9 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 
 const WALL_HEIGHT = 8;
-const WORLD_CENTER_Z = -135;
+const WORLD_CENTER_Z = -200;
 const WORLD_HALF_WIDTH = 92;
-const WORLD_HALF_DEPTH = 158;
+const WORLD_HALF_DEPTH = 225;
 
 export default function Ground() {
   return (

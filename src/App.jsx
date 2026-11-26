@@ -32,22 +32,62 @@ const portfolioSections = [
   {
     id: 'about',
     heading: 'About me',
-    description: 'Add a short introduction, your background, and what you enjoy building.',
+    description: 'Introduce yourself, your focus, and the kind of problems you enjoy solving.',
+    highlights: [
+      'Share your current role or area of study.',
+      'Describe the work you are most excited to do.',
+      'Add a short personal note that helps visitors remember you.',
+    ],
   },
   {
     id: 'projects',
     heading: 'Projects',
-    description: 'Showcase selected projects with a short summary and links to demos or source.',
+    description: 'Show visitors the projects that best represent your skills and interests.',
+    highlights: [
+      'Project name, a one-line summary, and your contribution.',
+      'Tools used, key decisions, and a challenge you solved.',
+      'Add a live demo or source-code link for each project.',
+    ],
   },
   {
     id: 'skills',
     heading: 'Skills',
-    description: 'List the languages, frameworks, tools, and strengths you want visitors to see.',
+    description: 'Group your technical strengths so visitors can quickly understand your toolkit.',
+    highlights: [
+      'Languages and frameworks you use with confidence.',
+      'Tools, workflows, and platforms you have worked with.',
+      'Add a short example of how you apply these skills.',
+    ],
+  },
+  {
+    id: 'experience',
+    heading: 'Experience',
+    description: 'Outline the roles, collaborations, and practical experience behind your work.',
+    highlights: [
+      'Role, organization, and dates for each position.',
+      'Your responsibilities and the impact of your contribution.',
+      'Include internships, freelance work, or team projects.',
+    ],
+  },
+  {
+    id: 'education',
+    heading: 'Education',
+    description: 'Share the learning experiences and credentials that shaped your journey.',
+    highlights: [
+      'Program or qualification, institution, and completion date.',
+      'Relevant coursework, certifications, or awards.',
+      'Mention what you are currently learning, if applicable.',
+    ],
   },
   {
     id: 'contact',
     heading: 'Contact',
-    description: 'Add your email and professional links so visitors can get in touch.',
+    description: 'Make it easy for visitors to reach you about work, collaboration, or opportunities.',
+    highlights: [
+      'Add a professional email address.',
+      'Link your professional profile and code portfolio.',
+      'Tell visitors what kinds of conversations you welcome.',
+    ],
   },
 ];
 
@@ -58,6 +98,7 @@ function Scene({
   onPlayerPositionChange,
   playerPosition,
   inputRef,
+  cameraOrbitRef,
 }) {
   return (
     <>
@@ -125,6 +166,7 @@ function Scene({
             onNearbyPlaceChange={onNearbyPlaceChange}
             onVisitPlace={onVisitPlace}
             onPlayerPositionChange={onPlayerPositionChange}
+            cameraOrbitRef={cameraOrbitRef}
           />
         </Suspense>
       </Physics>
@@ -132,12 +174,28 @@ function Scene({
   );
 }
 
+function adjustCameraOrbit(cameraOrbit, deltaX, deltaY, sensitivity) {
+  cameraOrbit.yaw -= deltaX * sensitivity;
+  cameraOrbit.pitch = Math.max(
+    0.12,
+    Math.min(1.05, cameraOrbit.pitch + deltaY * sensitivity),
+  );
+}
+
 export default function App() {
   const [nearbyPlace, setNearbyPlace] = useState(null);
   const [activeSection, setActiveSection] = useState(null);
+  const [cameraLocked, setCameraLocked] = useState(false);
+  const [cameraMouseActive, setCameraMouseActive] = useState(false);
+  const [cameraLockFailed, setCameraLockFailed] = useState(false);
   const [playerPosition, setPlayerPosition] = useState({ x: 0, y: 0.8, z: 0 });
   const [touchInput, setTouchInput] = useState({});
   const inputRef = useRef({});
+  const cameraOrbitRef = useRef({ yaw: 0, pitch: Math.atan(5.4 / 11) });
+  const cameraDragRef = useRef(null);
+  const cameraCanvasRef = useRef(null);
+  const cameraLockedRef = useRef(false);
+  const cameraMouseActiveRef = useRef(false);
 
   useEffect(() => {
     function updateKeyboardInput(event, pressed) {
@@ -158,6 +216,7 @@ export default function App() {
 
     function releaseControls() {
       inputRef.current = {};
+      cameraDragRef.current = null;
       setTouchInput({});
     }
 
@@ -180,21 +239,55 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!activeSection) return undefined;
-
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') {
-        setActiveSection(null);
+    function handlePointerLockChange() {
+      const locked = Boolean(cameraCanvasRef.current)
+        && document.pointerLockElement === cameraCanvasRef.current;
+      const wasLocked = cameraLockedRef.current;
+      cameraLockedRef.current = locked;
+      setCameraLocked(locked);
+      if (locked) {
+        cameraMouseActiveRef.current = true;
+        setCameraMouseActive(true);
+        setCameraLockFailed(false);
+      } else if (wasLocked) {
+        cameraMouseActiveRef.current = false;
+        setCameraMouseActive(false);
       }
     }
 
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [activeSection]);
+    function handlePointerLockError() {
+      setCameraLockFailed(true);
+    }
+
+    function handleMouseMove(event) {
+      const locked = document.pointerLockElement === cameraCanvasRef.current;
+      const hoveringCanvas = cameraMouseActiveRef.current
+        && event.target === cameraCanvasRef.current;
+      if (!locked && !hoveringCanvas) return;
+      adjustCameraOrbit(cameraOrbitRef.current, event.movementX, event.movementY, 0.0028);
+    }
+
+    document.addEventListener('pointerlockchange', handlePointerLockChange);
+    document.addEventListener('pointerlockerror', handlePointerLockError);
+    document.addEventListener('mousemove', handleMouseMove);
+    return () => {
+      document.removeEventListener('pointerlockchange', handlePointerLockChange);
+      document.removeEventListener('pointerlockerror', handlePointerLockError);
+      document.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, []);
 
   function openPlace(place) {
     const section = portfolioSections.find((item) => item.id === place.id);
     if (section) setActiveSection(section);
+  }
+
+  function togglePlace(place) {
+    if (activeSection) {
+      setActiveSection(null);
+    } else if (place) {
+      openPlace(place);
+    }
   }
 
   function setTouchDirection(direction, pressed) {
@@ -202,9 +295,70 @@ export default function App() {
     setTouchInput((current) => ({ ...current, [direction]: pressed }));
   }
 
+  function startCameraControl(event) {
+    if (!(event.target instanceof HTMLCanvasElement) || !event.isPrimary) return;
+    if (event.pointerType === 'mouse') {
+      if (event.button !== 0 || document.pointerLockElement === event.target) return;
+      if (cameraMouseActiveRef.current) {
+        cameraMouseActiveRef.current = false;
+        setCameraMouseActive(false);
+        setCameraLockFailed(false);
+        return;
+      }
+
+      cameraMouseActiveRef.current = true;
+      setCameraMouseActive(true);
+      setCameraLockFailed(false);
+      try {
+        const request = event.target.requestPointerLock();
+        if (request && typeof request.catch === 'function') {
+          request.catch(() => setCameraLockFailed(true));
+        }
+      } catch {
+        setCameraLockFailed(true);
+      }
+      return;
+    }
+
+    if (event.pointerType !== 'touch') return;
+    cameraDragRef.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function rotateCamera(event) {
+    const drag = cameraDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - drag.x;
+    const deltaY = event.clientY - drag.y;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    adjustCameraOrbit(cameraOrbitRef.current, deltaX, deltaY, 0.006);
+  }
+
+  function stopCameraDrag(event) {
+    if (cameraDragRef.current?.pointerId === event.pointerId) {
+      cameraDragRef.current = null;
+    }
+  }
+
   return (
-    <div className="game-container">
+    <div
+      className="game-container"
+      onPointerDown={startCameraControl}
+      onPointerMove={rotateCamera}
+      onPointerUp={stopCameraDrag}
+      onPointerCancel={stopCameraDrag}
+      onLostPointerCapture={stopCameraDrag}
+    >
       <Canvas
+        onCreated={({ gl }) => {
+          cameraCanvasRef.current = gl.domElement;
+        }}
         shadows
         dpr={[1, 1.25]}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
@@ -218,10 +372,11 @@ export default function App() {
         <Scene
           paused={Boolean(activeSection)}
           onNearbyPlaceChange={setNearbyPlace}
-          onVisitPlace={openPlace}
+          onVisitPlace={togglePlace}
           onPlayerPositionChange={setPlayerPosition}
           playerPosition={playerPosition}
           inputRef={inputRef}
+          cameraOrbitRef={cameraOrbitRef}
         />
       </Canvas>
 
@@ -234,6 +389,19 @@ export default function App() {
             <strong>TRAVEL</strong>
             <p>W A S D <span>or</span> arrow keys to move</p>
             <p><kbd>E</kbd> visit a nearby house</p>
+            <p>Click the scene to enable mouse look</p>
+          </div>
+          <div className="camera-hint" aria-live="polite">
+            <span className="camera-hint-mouse">
+              {cameraLockFailed
+                ? 'Mouse look active · keep cursor over scene'
+                : cameraLocked
+                  ? 'Mouse look active · Esc to release'
+                  : cameraMouseActive
+                    ? 'Mouse look active · click to disable'
+                    : 'Click to enable mouse look'}
+            </span>
+            <span className="camera-hint-touch">Touch and drag to look</span>
           </div>
           <div className="touch-controls" aria-label="Touch movement controls">
             <div className="touch-dpad">
@@ -264,10 +432,13 @@ export default function App() {
             <button
               className="touch-visit-button"
               type="button"
-              disabled={!nearbyPlace || Boolean(activeSection)}
-              onClick={() => nearbyPlace && openPlace(nearbyPlace)}
+              disabled={!nearbyPlace && !activeSection}
+              onClick={() => {
+                if (activeSection) setActiveSection(null);
+                else if (nearbyPlace) openPlace(nearbyPlace);
+              }}
             >
-              {nearbyPlace ? 'VISIT' : 'E'}
+              {activeSection ? 'CLOSE' : nearbyPlace ? 'VISIT' : 'E'}
             </button>
           </div>
           {nearbyPlace && !activeSection && (
@@ -283,12 +454,7 @@ export default function App() {
             </div>
           )}
           {activeSection && (
-            <div
-              className="portfolio-modal-backdrop"
-              onMouseDown={(event) => {
-                if (event.target === event.currentTarget) setActiveSection(null);
-              }}
-            >
+            <div className="portfolio-modal-backdrop">
               <section
                 className="portfolio-modal"
                 role="dialog"
@@ -307,9 +473,14 @@ export default function App() {
                 </header>
                 <h2 id="portfolio-modal-title">{activeSection.heading}</h2>
                 <p>{activeSection.description}</p>
+                <ul className="portfolio-highlights">
+                  {activeSection.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
+                  ))}
+                </ul>
                 <div className="portfolio-modal-note">
-                  The scene is ready. Replace this guide text with your own portfolio
-                  details in <code>portfolioSections</code> in <code>src/App.jsx</code>.
+                  These are content prompts, not personal facts. Replace them with your
+                  own details in <code>portfolioSections</code> in <code>src/App.jsx</code>.
                 </div>
                 <button
                   className="return-button"

@@ -7,7 +7,7 @@ import { getNearbyPlace } from './portfolioPlaces';
 
 const MOVE_SPEED = 5;
 const CAMERA_DISTANCE = 11;
-const CAMERA_HEIGHT = 5.4;
+const CAMERA_LOOK_AHEAD = 3.5;
 const MOVE_ACCELERATION = 22;
 const MOVE_BRAKING = 28;
 const CAMERA_RESPONSE = 8;
@@ -17,6 +17,7 @@ export default function Character({
   onVisitPlace,
   onPlayerPositionChange,
   inputRef,
+  cameraOrbitRef,
   paused = false,
 }) {
   const { scene, animations } = useGLTF('/models/Rogue.glb');
@@ -26,8 +27,6 @@ export default function Character({
   const nearbyPlaceId = useRef(null);
   const previousInteract = useRef(false);
   const lastReportedPosition = useRef(new THREE.Vector3(0, 0, 0));
-  const lastMoveDirection = useRef(new THREE.Vector3(0, 0, -1));
-  const cameraDirection = useRef(new THREE.Vector3(0, 0, -1));
   const { actions } = useAnimations(animations, visual);
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export default function Character({
     const nearbyPlace = getNearbyPlace(position);
     const nextPlaceId = nearbyPlace?.id ?? null;
 
-    if (lastReportedPosition.current.distanceToSquared(position) > 64) {
+    if (lastReportedPosition.current.distanceToSquared(position) > 16) {
       lastReportedPosition.current.set(position.x, position.y, position.z);
       onPlayerPositionChange({ x: position.x, y: position.y, z: position.z });
     }
@@ -63,7 +62,7 @@ export default function Character({
       onNearbyPlaceChange(nearbyPlace);
     }
 
-    if (interact && !previousInteract.current && nearbyPlace && !paused) {
+    if (interact && !previousInteract.current) {
       onVisitPlace(nearbyPlace);
     }
     previousInteract.current = interact;
@@ -104,7 +103,14 @@ export default function Character({
 
       if (isMoving) {
         direction.normalize();
-        lastMoveDirection.current.copy(direction);
+        const yaw = cameraOrbitRef.current.yaw;
+        const localX = direction.x;
+        const localZ = direction.z;
+        direction.set(
+          localX * Math.cos(yaw) + localZ * Math.sin(yaw),
+          0,
+          -localX * Math.sin(yaw) + localZ * Math.cos(yaw),
+        );
       }
 
       const velocity = body.current.linvel();
@@ -132,26 +138,26 @@ export default function Character({
       }
     }
 
-    cameraDirection.current.lerp(
-      lastMoveDirection.current,
-      1 - Math.exp(-5 * frameDelta),
-    ).normalize();
-
     const target = new THREE.Vector3(
       position.x,
       position.y + 0.7,
       position.z,
     );
-    const cameraOffset = cameraDirection.current
-      .clone()
-      .multiplyScalar(-CAMERA_DISTANCE);
-    cameraOffset.y = CAMERA_HEIGHT;
+    const { yaw, pitch } = cameraOrbitRef.current;
+    const cameraOffset = new THREE.Vector3(
+      Math.sin(yaw) * CAMERA_DISTANCE,
+      Math.tan(pitch) * CAMERA_DISTANCE,
+      Math.cos(yaw) * CAMERA_DISTANCE,
+    );
     state.camera.position.lerp(
       target.clone().add(cameraOffset),
       1 - Math.exp(-CAMERA_RESPONSE * frameDelta),
     );
     state.camera.lookAt(
-      target.clone().addScaledVector(cameraDirection.current, 1.4),
+      target.clone().add(
+        new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw))
+          .multiplyScalar(CAMERA_LOOK_AHEAD),
+      ),
     );
   });
 
