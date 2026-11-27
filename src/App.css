@@ -7,6 +7,11 @@
   background: #a9d5ec;
 }
 
+.game-container:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+}
+
 .game-container canvas {
   display: block;
   cursor: grab;
@@ -154,6 +159,37 @@
   z-index: 2;
   color: #fff;
   pointer-events: none;
+}
+
+.fullscreen-control {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.fullscreen-control button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 7px;
+  background: rgb(25 35 25 / 78%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fullscreen-control span {
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgb(25 35 25 / 88%);
+  color: #fff;
+  font-size: 11px;
 }
 
 .game-title {
@@ -393,6 +429,60 @@
   line-height: 1.5;
 }
 
+.contact-artifacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.contact-artifact {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px 8px;
+  border: 1px solid rgb(128 96 45 / 35%);
+  border-radius: 8px;
+  background: rgb(125 94 44 / 8%);
+  color: #514633;
+  text-align: center;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+
+.contact-artifact:hover,
+.contact-artifact:focus-visible {
+  transform: translateY(-2px);
+  border-color: #9a7734;
+  background: rgb(125 94 44 / 15%);
+}
+
+.contact-artifact-icon {
+  width: 48px;
+  height: 48px;
+  color: #9a7734;
+  filter: drop-shadow(0 0 5px rgb(194 154 76 / 45%));
+}
+
+.contact-artifact-title {
+  color: #302719;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-artifact-detail,
+.contact-artifact-address {
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.contact-artifact-address {
+  color: #625338;
+}
+
 .portfolio-modal-note {
   margin-top: 20px;
   padding: 13px 15px;
@@ -418,6 +508,16 @@
 
 @media (max-width: 900px) and (orientation: landscape),
 (pointer: coarse) and (orientation: landscape) {
+  .fullscreen-control {
+    top: 10px;
+  }
+
+  .fullscreen-control button {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
   .game-title {
     top: 12px;
     left: 18px;
@@ -628,5 +728,20 @@
     min-height: 38px;
     padding: 0 9px;
     font-size: 11px;
+  }
+
+  .contact-artifacts {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-artifact {
+    grid-template-columns: 46px 1fr;
+    justify-items: start;
+    column-gap: 12px;
+    text-align: left;
+  }
+
+  .contact-artifact-icon {
+    grid-row: span 3;
   }
 }

@@ -37,70 +37,82 @@ const portfolioSections = [
   {
     id: 'about',
     heading: 'About me',
-    description: "Hello, I'm Abdul Raqueb Nasif! I'm an engineering student, developer, and technology enthusiast passionate about building things that make a difference.My interests lie at the intersection of Artificial Intelligence, Machine Learning, and Software Development. I enjoy turning ideas into practical solutions, experimenting with emerging technologies, and exploring how technology can solve real-world problems.From developing intelligent applications to building interactive web experiences, I'm always curious to learn, create, and push beyond what I already know.I believe every great idea deserves to be built.",
+    description: "[Guild Master]\n'Welcome, traveller. Come in, have a seat.'\n'You're new around here, aren't you?'\n'Well, you've arrived at an interesting place. There's quite a bit to explore in this kingdom, and I might have just the adventure for you.'\n'But first, let me tell you whose world you've stepped into.'\n\n[The Guild Master points towards a parchment on the wall.]\n'His name is Abdul Raqueb Nasif. He's an engineering student with an interest in technology, particularly Artificial Intelligence, Machine Learning, and Software Development.'\n'He enjoys building things, experimenting with new ideas, and learning how technology can solve real-world problems.'\n\n'He's also involved in leading his college's AI Club and working on various projects.\n'[The Guild Master turns towards the map.]\n'Now, here's what I have in mind.\n'There are several places across this kingdom, and each one tells a different part of his story. You'll find information about his background, projects, skills, and achievements along the way.\nYour first stop should be the Village Sawmill. That's where his story begins.\nGo on, have a look around. I'll be here if you need anything.'\n\nQUEST: GET TO KNOW THE DEVELOPER\nYour Objective",
     highlights: [
-      'Artificial Intelligence & Machine Learning',
-      'Exploring intelligent systems, developing machine learning models, and experimenting with AI-powered applications to solve real-world problems.',
-      'Software & Web Development',
-
-      'Building functional, interactive, and user-focused applications. I enjoy working across the development process, from designing interfaces to implementing application logic.',
-      'Exploration & Innovation',
-
-      'Experimenting with emerging technologies, exploring new ideas, and continuously finding ways to improve how things are built.',
-      'Add a short personal note that helps visitors remember you.',
-      'Leadership & Collaboration',
-
-      'As the President of my college\'s AI Club, I enjoy creating learning opportunities, collaborating with students, sharing knowledge, and encouraging others to explore technology.'
-    ],
-  },
-  {
-    id: 'projects',
-    heading: 'Projects',
-    description: 'Show visitors the projects that best represent your skills and interests.',
-    highlights: [
-      'Project name, a one-line summary, and your contribution.',
-      'Tools used, key decisions, and a challenge you solved.',
-      'Add a live demo or source-code link for each project.',
-    ],
-  },
-  {
-    id: 'skills',
-    heading: 'Skills',
-    description: 'Group your technical strengths so visitors can quickly understand your toolkit.',
-    highlights: [
-      'Languages and frameworks you use with confidence.',
-      'Tools, workflows, and platforms you have worked with.',
-      'Add a short example of how you apply these skills.',
-    ],
-  },
-  {
-    id: 'experience',
-    heading: 'Experience',
-    description: 'Outline the roles, collaborations, and practical experience behind your work.',
-    highlights: [
-      'Role, organization, and dates for each position.',
-      'Your responsibilities and the impact of your contribution.',
-      'Include internships, freelance work, or team projects.',
+      'Discover more about Abdul Raqueb Nasif.',
+      'Learn about his background and education.',
+      'Find out what drives him to build and create.',
+      'Next Destination: The Scholars House',
+      '[Guild Master]',
+      'Good luck! Theres plenty more to discover.',
     ],
   },
   {
     id: 'education',
     heading: 'Education',
-    description: 'Share the learning experiences and credentials that shaped your journey.',
+    description: "[Village Sawmill Keeper]\n'Ah, welcome! You must be the traveller the Guild Master mentioned.'\n'You've come to the right place. Every builder needs a strong foundation, and this is where Abdul's journey with education begins.'\n\n[The Sawmill Keeper gestures towards a wooden board displaying records and certificates.]\n'Abdul Raqueb Nasif is currently pursuing his Bachelor of Technology in Engineering at Vaagdevi College of Engineering.'\n'His academic journey has given him a foundation in computer science, programming, and problem-solving.'\n\n[The Keeper picks up a wooden log and places it on the workbench.]\n'Just like building something from raw timber, learning takes time, practice, and patience.'\n'Along the way, he's explored different areas of technology, worked on practical projects, and continued developing his skills.'\n\n'Education is only one part of the journey, though. There's much more to discover about what he has been building.'\n'Head towards the Inventor's Workshop next. You might find something interesting there.'",
     highlights: [
-      'Program or qualification, institution, and completion date.',
-      'Relevant coursework, certifications, or awards.',
-      'Mention what you are currently learning, if applicable.',
+      'Schooling at Modern High School, Warangal.',
+      'Intermidiate at S.R Junior College, Warangal.',
+      'Learn about the foundations behind his technical interests.',
+      'Next Destination: The Bell Tower',
+      '[Village Sawmill Keeper]',
+      'Keep learning, traveller. Every great creation starts with a solid foundation.',
+    ],
+  },
+  {
+    id: 'skills',
+    heading: 'Skills',
+    description: "[Bell Tower Keeper]\n'Well met, traveller! You've made it up to the Bell Tower.'\n'From up here, you can see how different parts of the kingdom come together. It's much the same with skills — each one has its own purpose, but they work best together.'\n\n[The Keeper points towards a board displaying different tools and symbols.]\n'Abdul Raqueb Nasif has been developing his skills across programming, web development, and Artificial Intelligence.'\n'He works with languages like Python, Java, C, and JavaScript, while exploring tools and technologies used to build modern applications.'\n\n[The Keeper points towards a collection of books and instruments.]\n'He's also familiar with technologies such as React, Next.js, HTML, CSS, NumPy, Pandas,flask, and Scikit-learn.'\n'Of course, learning never really stops. He's always exploring new tools, improving his abilities, and putting what he learns into practice.'\n\n'Now that you've seen the tools he works with, perhaps you'd like to see what he's accomplished using them.'\n'Head towards the Hall of Achievements. There's more to discover there.'",
+    highlights: [
+      'Next Destination: The Village Stable',
+      '[Bell Tower Keeper]',
+      'Keep sharpening your skills, traveller. There is always something new to learn.',
+    ],
+  },
+  {
+    id: 'experience',
+    heading: 'Experience',
+    description: "[Stable Keeper]\n'Welcome, traveller! Take a moment to rest. You've arrived at the Village Stable.'\n'Every journey offers lessons beyond the classroom. This place represents the experience Abdul has gained by putting his skills to work.'\n\n[The Stable Keeper gestures towards a wooden notice board displaying a record of service.]\n'Abdul worked as a Website Manager Intern at Vaagdevi Engineering College.'\n'During his internship, he was involved in managing and maintaining the college website, updating its content, and working on improvements to its structure and presentation.'\n\n[The Keeper looks around the stable.]\n'It was an opportunity to work on a real-world platform, take responsibility, and gain practical experience in website management.'\n\n'Experience is built one task at a time, traveller. And there's always another challenge waiting around the corner.'\n'Your journey through the village continues. Head towards the next destination to discover more.'",
+    highlights: [
+      'Gained practical experience in website management ,development and maintenance.',
+      'Next Destination: The next stop on your adventure',
+      '[Stable Keeper]',
+      'Every experience teaches you something new. Make the most of every opportunity.',
+    ],
+  },
+  {
+    id: 'projects',
+    heading: 'Projects',
+    description: "[Homestead Keeper]\n'Welcome, traveller! This old homestead has seen quite a few things being built over the years.'\n'Every corner holds a different creation, each made to solve a problem or bring an idea to life.'\n\n[The Keeper opens a large book filled with sketches and project notes.]\n'Abdul Raqueb Nasif has worked on several projects across software development, web applications, and Machine Learning. Let me show you a few of them.'\n\n[The Keeper turns to the first page.]\n'ORION — A Python and Kivy-based healthcare application designed to support people living with dementia. It helps identify their needs, detect potential danger, and provide assistance.'\n\n[He turns another page.]\n'EVENTER — A Flask-based event registration platform, developed for managing event registrations, including the Dandiya Night event.'\n\n'HEMOSCAN — A Streamlit web application powered by a Machine Learning model for blood analysis.'\n\n'You will also find a Python and Kivy-based YouTube video downloader, built to make downloading videos simple.'\n\n[The Keeper points towards a page marked AI CLUB.]\n'There's also an online platform for his college AI Club, featuring blogs, events, learning resources, and group discussions. It was built using JavaScript and a Flask backend.'\n\n[The Keeper closes the book and points towards two architectural sketches.]\n'And finally, he has worked on websites for Vaagdevi Engineering College — one built with Next.js and another developed using WordPress.'\n\n'Quite a collection, isn't it? Each project represents an idea turned into something practical.'\n'Feel free to explore these creations. There is still more to discover in this kingdom.'",
+    highlights: [
+      'Explore projects in healthcare, event management, and Machine Learning.',
+      'Discover ORION, EVENTER, and HEMOSCAN.',
+      'Explore the AI Club platform and other Python applications.',
+      'See the websites developed for Vaagdevi Engineering College.',
+      'Next Destination: The hamlet of connections',
+      '[Homestead Keeper]',
+      'Every great project begins with an idea. What matters is bringing it to life.',
     ],
   },
   {
     id: 'contact',
     heading: 'Contact',
-    description: 'Make it easy for visitors to reach you about work, collaboration, or opportunities.',
+    contactLinks: [
+      { label: 'Email', detail: 'The Enchanted Scroll', href: 'mailto:nasifabdul6@gmail.com', icon: 'scroll' },
+      { label: 'LinkedIn', detail: 'The Crystal of Connection', href: 'https://www.linkedin.com/in/abdul-raqueb-nasif-14262b32b/', icon: 'crystal' },
+      { label: 'GitHub', detail: 'The Git Repository Key', href: 'https://github.com/Abdul-Nasif', icon: 'key' },
+    ],
+    description: "[Hamlet Keeper]\n'Well, well! Look who made it all the way here! Welcome to the Hamlet, traveller.'\n'You've travelled through the village, explored its stories, discovered its creations, and uncovered the skills and experiences behind them.'\n\n[The Hamlet Keeper opens an ancient wooden chest. A soft magical glow emerges from within.]\n'And now, you've reached the final part of your journey. Inside this chest are a few special items. Each one holds a way to connect with Abdul Raqueb Nasif.'\n\n[The Keeper carefully lifts the glowing items and presents them to you.]\n'The Enchanted Scroll — his Email Address. Use it to send a message across the kingdom.'\n'The Crystal of Connection — his LinkedIn profile. A place to connect, share ideas, and build professional relationships.'\n'The Git Repository Key — his GitHub profile. It will lead you to his code, projects, and experiments.'\n\n[The Keeper closes the chest and smiles.]\n'And with that, your quest is complete! Congratulations, traveller. You've explored the kingdom and discovered the story of Abdul Raqueb Nasif.'\n\n'But every ending can be the beginning of another adventure.'\n'If you have an interesting idea, a project, an opportunity, or simply want to have a conversation, feel free to send him a quest. He'll be glad to hear from you.'\n\n'Choose one of the magical items to reach him. Who knows? Your next great adventure might begin with a simple message.'",
     highlights: [
-      'Add a professional email address.',
-      'Link your professional profile and code portfolio.',
-      'Tell visitors what kinds of conversations you welcome.',
+      'Quest Complete: Get to Know the Developer.',
+      'Congratulations! You have explored the entire village.',
+      'Collect the Enchanted Scroll — Email.',
+      'Collect the Crystal of Connection — LinkedIn.',
+      'Collect the Git Repository Key — GitHub.',
+      'Have a project, opportunity, or idea? Send Abdul a quest!',
+      '[Hamlet Keeper]',
+      'Every great adventure begins with a connection. Until we meet again, traveller!',
     ],
   },
 ];
@@ -186,6 +198,40 @@ function StartupScreen({ ready, progress, errors, onStart }) {
         )}
       </section>
     </div>
+  );
+}
+
+function ContactArtifactIcon({ icon }) {
+  return (
+    <svg
+      className="contact-artifact-icon"
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+    >
+      {icon === 'scroll' && (
+        <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
+          <path d="M17 13h29a6 6 0 0 1 0 12H20a6 6 0 0 0 0 12h27a6 6 0 0 1 0 12H17a6 6 0 0 1 0-12" />
+          <path d="M18 13v24m28-12v24M27 21h11m-14 8h13M25 45h13" />
+          <path d="m14 13 3-4 3 4m25 36 3 4 3-4" />
+        </g>
+      )}
+      {icon === 'crystal' && (
+        <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
+          <path d="m32 7 19 17-19 33L13 24 32 7Z" />
+          <path d="m13 24 19 4 19-4M32 7v21m0 29V28m-9-13 9 13 9-14m-18 2 9 26 9-26" />
+          <path d="m9 12 2 3m42 25 3 2m-47 4 3-2" />
+        </g>
+      )}
+      {icon === 'key' && (
+        <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
+          <circle cx="20" cy="24" r="11" />
+          <circle cx="20" cy="24" r="4" />
+          <path d="m28 32 22 22m-8-8 6-6m-12 0 6-6M15 13l2-4 3 3 4-2 1 5" />
+          <path d="m11 32-3 3 4 1 1 4 3-3" />
+        </g>
+      )}
+    </svg>
   );
 }
 
@@ -292,12 +338,15 @@ export default function App() {
   const [cameraLocked, setCameraLocked] = useState(false);
   const [cameraMouseActive, setCameraMouseActive] = useState(false);
   const [cameraLockFailed, setCameraLockFailed] = useState(false);
+  const [fullscreenActive, setFullscreenActive] = useState(false);
+  const [fullscreenFailed, setFullscreenFailed] = useState(false);
   const [playerPosition, setPlayerPosition] = useState({ x: 0, y: 0.8, z: 0 });
   const [touchInput, setTouchInput] = useState({});
   const inputRef = useRef({});
   const cameraOrbitRef = useRef({ yaw: 0, pitch: Math.atan(5.4 / 11) });
   const cameraDragRef = useRef(null);
   const cameraCanvasRef = useRef(null);
+  const gameContainerRef = useRef(null);
   const cameraLockedRef = useRef(false);
   const cameraMouseActiveRef = useRef(false);
 
@@ -354,6 +403,17 @@ export default function App() {
       window.removeEventListener('blur', releaseControls);
     };
   }, [gameStarted]);
+
+  useEffect(() => {
+    function handleFullscreenChange() {
+      const active = document.fullscreenElement === gameContainerRef.current;
+      setFullscreenActive(active);
+      if (active) setFullscreenFailed(false);
+    }
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   useEffect(() => {
     function handlePointerLockChange() {
@@ -414,7 +474,28 @@ export default function App() {
 
   function startGame() {
     inputRef.current = {};
+    requestGameFullscreen();
     setGameStarted(true);
+  }
+
+  function requestGameFullscreen() {
+    const container = gameContainerRef.current;
+    if (!container || document.fullscreenElement === container) return;
+
+    if (typeof container.requestFullscreen !== 'function') {
+      setFullscreenFailed(true);
+      return;
+    }
+
+    setFullscreenFailed(false);
+    try {
+      const request = container.requestFullscreen();
+      if (request && typeof request.catch === 'function') {
+        request.catch(() => setFullscreenFailed(true));
+      }
+    } catch {
+      setFullscreenFailed(true);
+    }
   }
 
   function startCameraControl(event) {
@@ -470,6 +551,7 @@ export default function App() {
 
   return (
     <div
+      ref={gameContainerRef}
       className="game-container"
       onPointerDown={startCameraControl}
       onPointerMove={rotateCamera}
@@ -513,6 +595,16 @@ export default function App() {
       )}
 
       <div className="game-hud">
+        {gameStarted && !fullscreenActive && (
+          <div className="fullscreen-control">
+            <button type="button" onClick={requestGameFullscreen}>
+              Enter fullscreen
+            </button>
+            {fullscreenFailed && (
+              <span role="status">Fullscreen is unavailable in this browser.</span>
+            )}
+          </div>
+        )}
         <div className="game-title">
           <h1>ABDUL RAQUEB NASIF</h1>
           <p>Explore my portfolio and discover my work</p>
@@ -605,13 +697,38 @@ export default function App() {
                 </button>
               </header>
 
-              <p>{activeSection.description}</p>
+              {activeSection.description.split('\n').map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+              {activeSection.contactLinks && (
+                <nav className="contact-artifacts" aria-label="Contact links">
+                  {activeSection.contactLinks.map((link) => (
+                    <a
+                      className="contact-artifact"
+                      key={link.label}
+                      href={link.href}
+                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}
+                    >
+                      <ContactArtifactIcon icon={link.icon} />
+                      <span className="contact-artifact-title">{link.label}</span>
+                      <span className="contact-artifact-detail">{link.detail}</span>
+                      {link.href.startsWith('mailto:') && (
+                        <span className="contact-artifact-address">
+                          {link.href.slice('mailto:'.length)}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </nav>
+              )}
               <ul className="portfolio-highlights">
                 {activeSection.highlights.map((highlight) => (
                   <li key={highlight}>{highlight}</li>
                 ))}
               </ul>
-
+              <hr />
+              <p>Press <kbd>E</kbd> to close the portfolio panel.</p>
               <button
                 className="return-button"
                 type="button"

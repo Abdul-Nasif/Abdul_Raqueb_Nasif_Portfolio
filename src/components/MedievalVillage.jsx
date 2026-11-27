@@ -13,6 +13,7 @@ const HOUSE_RENDER_DISTANCE = 125;
 const TREE_RENDER_DISTANCE = 85;
 const ENVIRONMENT_RENDER_DISTANCE = 105;
 const CHUNK_SIZE = 60;
+const EARLY_TRAVEL_WARMUP_DISTANCE = 180;
 
 const trailPoints = [
   [0, 18],
@@ -397,6 +398,84 @@ const environmentBatches = Array.from(
   }, new Map()).values(),
 );
 
+const earlyTravelAssetMap = new Map();
+function addEarlyTravelAsset({ src, folder = MODEL_ROOT, prepareInstances = false }) {
+  const key = `${folder}/${src}`;
+  const asset = earlyTravelAssetMap.get(key) ?? { src, folder, prepareInstances: false };
+  asset.prepareInstances ||= prepareInstances;
+  earlyTravelAssetMap.set(key, asset);
+}
+
+environmentBatches
+  .filter((batch) => batch.placements.some(({ position }) => (
+    Math.hypot(position[0], position[2]) <= EARLY_TRAVEL_WARMUP_DISTANCE
+  )))
+  .forEach((batch) => addEarlyTravelAsset({ ...batch, prepareInstances: true }));
+
+trees
+  .filter((tree) => Math.hypot(tree.position[0], tree.position[2]) <= EARLY_TRAVEL_WARMUP_DISTANCE)
+  .forEach((tree) => addEarlyTravelAsset({ src: tree.type, folder: tree.folder }));
+
+portfolioPlaces
+  .filter((place) => Math.hypot(place.position[0], place.position[2]) <= EARLY_TRAVEL_WARMUP_DISTANCE)
+  .forEach((place) => addEarlyTravelAsset({ src: place.model, folder: place.modelFolder }));
+
+const earlyTravelAssets = Array.from(earlyTravelAssetMap.values());
+const instancedGeometryCache = new WeakMap();
+
+function getInstancedGeometries(scene) {
+  const cachedGeometries = instancedGeometryCache.get(scene);
+  if (cachedGeometries) return cachedGeometries;
+
+  scene.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(scene);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const inverseRoot = scene.matrixWorld.clone().invert();
+  const normalize = new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z);
+  const materials = new Map();
+  const geometries = [];
+
+  scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+
+    const relativeTransform = normalize
+      .clone()
+      .multiply(inverseRoot)
+      .multiply(object.matrixWorld);
+    const geometry = object.geometry.clone().applyMatrix4(relativeTransform);
+
+    if (Array.isArray(object.material)) {
+      geometries.push({ geometry, material: object.material });
+      return;
+    }
+
+    if (!materials.has(object.material)) materials.set(object.material, []);
+    materials.get(object.material).push(geometry);
+  });
+
+  for (const [material, sourceGeometries] of materials) {
+    const mergedGeometry = mergeGeometries(sourceGeometries);
+    if (mergedGeometry) {
+      sourceGeometries.forEach((geometry) => geometry.dispose());
+    }
+    geometries.push({
+      geometry: mergedGeometry ?? sourceGeometries[0],
+      material,
+    });
+  }
+
+  instancedGeometryCache.set(scene, geometries);
+  return geometries;
+}
+
+function WarmupModel({ src, folder, prepareInstances }) {
+  const { scene } = useGLTF(`${folder}/${src}.glb`);
+  useMemo(() => (
+    prepareInstances ? getInstancedGeometries(scene) : null
+  ), [prepareInstances, scene]);
+  return null;
+}
+
 function Model({
   src,
   folder = MODEL_ROOT,
@@ -423,41 +502,7 @@ function Model({
 function InstancedAsset({ src, folder, placements }) {
   const { scene } = useGLTF(`${folder}/${src}.glb`);
   const instances = useMemo(() => {
-    scene.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(scene);
-    const center = bounds.getCenter(new THREE.Vector3());
-    const inverseRoot = scene.matrixWorld.clone().invert();
-    const normalize = new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z);
-    const materials = new Map();
-    const groupedMeshes = [];
-
-    scene.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-
-      const relativeTransform = normalize
-        .clone()
-        .multiply(inverseRoot)
-        .multiply(object.matrixWorld);
-      const geometry = object.geometry.clone().applyMatrix4(relativeTransform);
-
-      if (Array.isArray(object.material)) {
-        groupedMeshes.push({ geometry, material: object.material });
-        return;
-      }
-
-      if (!materials.has(object.material)) materials.set(object.material, []);
-      materials.get(object.material).push(geometry);
-    });
-
-    for (const [material, geometries] of materials) {
-      const mergedGeometry = mergeGeometries(geometries);
-      groupedMeshes.push({
-        geometry: mergedGeometry ?? geometries[0],
-        material,
-      });
-    }
-
-    return groupedMeshes.map(({ geometry, material }) => {
+    return getInstancedGeometries(scene).map(({ geometry, material }) => {
       const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
       const transform = new THREE.Matrix4();
       const position = new THREE.Vector3();
@@ -483,7 +528,6 @@ function InstancedAsset({ src, folder, placements }) {
 
   useEffect(() => () => {
     instances.forEach((instance) => {
-      instance.geometry.dispose();
       instance.dispose();
     });
   }, [instances]);
@@ -689,6 +733,11 @@ export default function MedievalVillage({ playerPosition }) {
   return (
     <group>
       <Trail />
+      {earlyTravelAssets.map((asset) => (
+        <Suspense key={`${asset.folder}/${asset.src}`} fallback={null}>
+          <WarmupModel {...asset} />
+        </Suspense>
+      ))}
       {visiblePlaces.map((place) => (
         <Suspense key={place.id} fallback={null}>
           <House place={place} castShadow={place.id === shadowHouseId} />

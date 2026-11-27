@@ -16,9 +16,9 @@ export const portfolioPlaces = [
     collider: [3.7, 3.2, 3.7],
   },
   {
-    id: 'projects',
+    id: 'education',
     name: 'The Village Sawmill',
-    title: 'Projects',
+    title: 'Education',
     model: 'Fantasy Sawmill',
     modelFolder: MODEL_FOLDER,
     modelScale: 3,
@@ -52,9 +52,9 @@ export const portfolioPlaces = [
     collider: [4.4, 2.4, 3.2],
   },
   {
-    id: 'education',
+    id: 'projects',
     name: 'The Old Homestead',
-    title: 'Education',
+    title: 'Projects',
     model: 'House',
     modelFolder: MODEL_FOLDER,
     modelScale: 1.25,
