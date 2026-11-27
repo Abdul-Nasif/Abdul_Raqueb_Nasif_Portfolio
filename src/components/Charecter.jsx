@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { CapsuleCollider, RigidBody } from '@react-three/rapier';
@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { getNearbyPlace } from './portfolioPlaces';
 
 const MOVE_SPEED = 5;
+const SPRINT_MULTIPLIER = 1.8;
+const JUMP_SPEED = 5.8;
 const CAMERA_DISTANCE = 11;
 const CAMERA_LOOK_AHEAD = 3.5;
 const MOVE_ACCELERATION = 22;
@@ -26,16 +28,34 @@ export default function Character({
   const activeAction = useRef(null);
   const nearbyPlaceId = useRef(null);
   const previousInteract = useRef(false);
+  const previousJump = useRef(false);
   const lastReportedPosition = useRef(new THREE.Vector3(0, 0, 0));
   const { actions } = useAnimations(animations, visual);
+  const shadowTexture = useMemo(() => {
+    const size = 64;
+    const data = new Uint8Array(size * size * 4);
 
-  useEffect(() => {
-    scene.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.castShadow = true;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const distance = Math.hypot((x - 31.5) / 31.5, (y - 31.5) / 31.5);
+        const alpha = Math.round(150 * Math.max(0, 1 - distance) ** 2);
+        const offset = (y * size + x) * 4;
+        data[offset] = 255;
+        data[offset + 1] = 255;
+        data[offset + 2] = 255;
+        data[offset + 3] = alpha;
       }
-    });
-  }, [scene]);
+    }
+
+    const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
+    texture.needsUpdate = true;
+    return texture;
+  }, []);
+
+  useEffect(() => () => shadowTexture.dispose(), [shadowTexture]);
 
   useFrame((state, delta) => {
     if (!body.current) return;
@@ -46,13 +66,18 @@ export default function Character({
       backward = false,
       left = false,
       right = false,
+      sprint = false,
+      jump = false,
       interact = false,
     } = inputRef.current;
     const position = body.current.translation();
     const nearbyPlace = getNearbyPlace(position);
     const nextPlaceId = nearbyPlace?.id ?? null;
+    const jumpPressed = jump && !previousJump.current;
 
-    if (lastReportedPosition.current.distanceToSquared(position) > 16) {
+    previousJump.current = jump;
+
+    if (lastReportedPosition.current.distanceToSquared(position) > 2.25) {
       lastReportedPosition.current.set(position.x, position.y, position.z);
       onPlayerPositionChange({ x: position.x, y: position.y, z: position.z });
     }
@@ -66,6 +91,16 @@ export default function Character({
       onVisitPlace(nearbyPlace);
     }
     previousInteract.current = interact;
+
+    if (jumpPressed && !paused) {
+      const velocity = body.current.linvel();
+      if (position.y <= 0.86 && Math.abs(velocity.y) < 0.15) {
+        body.current.setLinvel(
+          { x: velocity.x, y: JUMP_SPEED, z: velocity.z },
+          true,
+        );
+      }
+    }
 
     if (paused) {
       if (actions.Idle && activeAction.current !== actions.Idle) {
@@ -114,8 +149,9 @@ export default function Character({
       }
 
       const velocity = body.current.linvel();
-      const targetX = isMoving ? direction.x * MOVE_SPEED : 0;
-      const targetZ = isMoving ? direction.z * MOVE_SPEED : 0;
+      const speed = MOVE_SPEED * (sprint ? SPRINT_MULTIPLIER : 1);
+      const targetX = isMoving ? direction.x * speed : 0;
+      const targetZ = isMoving ? direction.z * speed : 0;
       const response = isMoving ? MOVE_ACCELERATION : MOVE_BRAKING;
       body.current.setLinvel(
         {
@@ -173,6 +209,21 @@ export default function Character({
       mass={1}
     >
       <CapsuleCollider args={[0.48, 0.28]} />
+      <mesh
+        position={[0, -0.75, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        renderOrder={1}
+      >
+        <planeGeometry args={[1.35, 0.95]} />
+        <meshBasicMaterial
+          map={shadowTexture}
+          color="#21190f"
+          transparent
+          opacity={0.75}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
       <group ref={visual} position={[0, -0.8, 0]}>
         <primitive object={scene} scale={0.8} />
       </group>
