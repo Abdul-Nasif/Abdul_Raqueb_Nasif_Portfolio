@@ -163,7 +163,7 @@ function StartupScreen({ ready, progress, errors, onStart }) {
               <div><kbd>Space</kbd><span>Jump while on the ground</span></div>
               <div><kbd>E</kbd><span>Visit a nearby building</span></div>
               <div><kbd>Click + drag</kbd><span>Look around with your mouse</span></div>
-              <div><kbd>Touch</kbd><span>Drag to look; use the on-screen controls to move</span></div>
+              <div><kbd>Touch</kbd><span>Drag to look; tap Sprint to toggle faster movement</span></div>
             </div>
             {errors.length > 0 && (
               <p className="startup-error" role="alert">
@@ -472,6 +472,22 @@ export default function App() {
     setTouchInput((current) => ({ ...current, [direction]: pressed }));
   }
 
+  function pressTouchControl(event, direction) {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setTouchDirection(direction, true);
+  }
+
+  function releaseTouchControl(direction) {
+    setTouchDirection(direction, false);
+  }
+
+  function toggleTouchSprint() {
+    const sprint = !inputRef.current.sprint;
+    inputRef.current.sprint = sprint;
+    setTouchInput((current) => ({ ...current, sprint }));
+  }
+
   function startGame() {
     inputRef.current = {};
     requestGameFullscreen();
@@ -529,7 +545,6 @@ export default function App() {
       x: event.clientX,
       y: event.clientY,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function rotateCamera(event) {
@@ -641,30 +656,37 @@ export default function App() {
                   gridRow: button.row,
                   gridColumn: button.column,
                 }}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  setTouchDirection(button.direction, true);
-                }}
-                onPointerUp={() => setTouchDirection(button.direction, false)}
-                onPointerCancel={() => setTouchDirection(button.direction, false)}
-                onLostPointerCapture={() => setTouchDirection(button.direction, false)}
+                onPointerDown={(event) => pressTouchControl(event, button.direction)}
+                onPointerUp={() => releaseTouchControl(button.direction)}
+                onPointerCancel={() => releaseTouchControl(button.direction)}
+                onLostPointerCapture={() => releaseTouchControl(button.direction)}
               >
                 {button.glyph}
               </button>
             ))}
           </div>
-          <button
-            className="touch-visit-button"
-            type="button"
-            disabled={!nearbyPlace && !activeSection}
-            onClick={() => {
-              if (activeSection) setActiveSection(null);
-              else if (nearbyPlace) openPlace(nearbyPlace);
-            }}
-          >
-            {activeSection ? 'CLOSE' : nearbyPlace ? 'VISIT' : 'E'}
-          </button>
+          <div className="touch-action-controls">
+            <button
+              className={`touch-sprint-button${touchInput.sprint ? ' is-pressed' : ''}`}
+              type="button"
+              aria-label="Toggle sprint"
+              aria-pressed={Boolean(touchInput.sprint)}
+              onClick={toggleTouchSprint}
+            >
+              SPRINT
+            </button>
+            <button
+              className="touch-visit-button"
+              type="button"
+              disabled={!nearbyPlace && !activeSection}
+              onClick={() => {
+                if (activeSection) setActiveSection(null);
+                else if (nearbyPlace) openPlace(nearbyPlace);
+              }}
+            >
+              {activeSection ? 'CLOSE' : nearbyPlace ? 'VISIT' : 'E'}
+            </button>
+          </div>
         </div>
         {nearbyPlace && !activeSection && (
           <div className="visit-prompt" role="status">

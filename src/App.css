@@ -593,6 +593,7 @@
   }
 
   .touch-dpad button,
+  .touch-sprint-button,
   .touch-visit-button {
     display: grid;
     place-items: center;
@@ -613,6 +614,27 @@
   }
 
   .touch-dpad button.is-pressed {
+    background: rgb(207 181 119 / 85%);
+    color: #282116;
+  }
+
+  .touch-action-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .touch-sprint-button {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+  }
+
+  .touch-sprint-button.is-pressed {
     background: rgb(207 181 119 / 85%);
     color: #282116;
   }
@@ -681,6 +703,12 @@
   .touch-visit-button {
     width: 64px;
     height: 64px;
+  }
+
+  .touch-sprint-button {
+    width: 56px;
+    height: 56px;
+    font-size: 9px;
   }
 }
 
