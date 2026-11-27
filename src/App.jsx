@@ -514,8 +514,8 @@ export default function App() {
 
       <div className="game-hud">
         <div className="game-title">
-          <h1>THE DEVELOPER&apos;S VILLAGE</h1>
-          <p>Explore the village and discover my portfolio</p>
+          <h1>ABDUL RAQUEB NASIF</h1>
+          <p>Explore my portfolio and discover my work</p>
         </div>
         <div className="game-controls">
           <strong>TRAVEL</strong>

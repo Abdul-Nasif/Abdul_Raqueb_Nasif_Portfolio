@@ -77,23 +77,20 @@
   gap: 8px;
   min-height: 74px;
   padding: 12px;
-  border: 1px solid rgb(128 96 45 / 24%);
-  border-radius: 6px;
-  background: rgb(125 94 44 / 7%);
   color: #514633;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
 .instruction-grid kbd {
   width: fit-content;
-  padding: 4px 7px;
+  padding: 6px 9px;
   border: 1px solid rgb(48 39 25 / 25%);
   border-radius: 4px;
   background: rgb(255 255 255 / 35%);
   color: #302719;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
