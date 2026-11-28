@@ -297,7 +297,7 @@ const environmentAssets = [
     src: 'grass green',
     folder: GRASS_ROOT,
     placements: createScatter({
-      count: 480, seed: 4, minScale: 2, maxScale: 3, trailClearance: 2, placeClearance: 3,
+      count: 500, seed: 4, minScale: 2, maxScale: 3, trailClearance: 2, placeClearance: 3,
     }),
   },
   {
@@ -325,7 +325,7 @@ const environmentAssets = [
     src: 'Tree3',
     folder: TREES_ROOT,
     placements: createScatter({
-      count: 20, seed: 13, minScale: 0.55, maxScale: 0.8, trailClearance: 18, placeClearance: 17,
+      count: 25, seed: 13, minScale: 0.55, maxScale: 0.8, trailClearance: 18, placeClearance: 17,
     }),
   },
   {
