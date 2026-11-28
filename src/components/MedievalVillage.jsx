@@ -14,6 +14,21 @@ const TREE_RENDER_DISTANCE = 85;
 const ENVIRONMENT_RENDER_DISTANCE = 105;
 const CHUNK_SIZE = 60;
 const EARLY_TRAVEL_WARMUP_DISTANCE = 180;
+const solidInstanceColliders = {
+  Tree1: { halfExtents: [0.35, 3.2, 0.35], centerY: 3.2 },
+  Tree2: { halfExtents: [0.35, 3.2, 0.35], centerY: 3.2 },
+  Tree3: { halfExtents: [0.35, 3.2, 0.35], centerY: 3.2 },
+  Rock: { halfExtents: [0.7, 0.7, 0.7], centerY: 0.7 },
+  Rock2: { halfExtents: [0.7, 0.7, 0.7], centerY: 0.7 },
+  Rock3glb: { halfExtents: [0.8, 0.7, 0.8], centerY: 0.7 },
+  Mine: { halfExtents: [0.55, 0.5, 0.5], centerY: 0.5 },
+  'Resource Gold': { halfExtents: [0.5, 0.45, 0.5], centerY: 0.45 },
+  'Trees & Rocks': { halfExtents: [1.2, 1.2, 1.2], centerY: 1.2 },
+};
+const solidVillagePropColliders = {
+  'Pine Trees': { halfExtents: [0.55, 1.4, 0.55], center: [0, 1.4, 0] },
+  Mountainton: { halfExtents: [0.45, 0.4, 0.45], center: [0, 0, 0] },
+};
 
 const trailPoints = [
   [0, 18],
@@ -483,6 +498,7 @@ function Model({
   rotation = [0, 0, 0],
   scale = 1,
   castShadow = true,
+  collider,
 }) {
   const { scene } = useGLTF(`${folder}/${src}.glb`);
   const model = useMemo(() => scene.clone(true), [scene]);
@@ -496,11 +512,29 @@ function Model({
     });
   }, [castShadow, model]);
 
-  return <primitive object={model} position={position} rotation={rotation} scale={scale} />;
+  if (!collider) {
+    return <primitive object={model} position={position} rotation={rotation} scale={scale} />;
+  }
+
+  return (
+    <RigidBody
+      type="fixed"
+      colliders={false}
+      position={position}
+      rotation={rotation}
+    >
+      <CuboidCollider
+        args={collider.halfExtents.map((halfExtent) => halfExtent * scale)}
+        position={collider.center.map((coordinate) => coordinate * scale)}
+      />
+      <primitive object={model} scale={scale} />
+    </RigidBody>
+  );
 }
 
 function InstancedAsset({ src, folder, placements }) {
   const { scene } = useGLTF(`${folder}/${src}.glb`);
+  const collider = solidInstanceColliders[src];
   const instances = useMemo(() => {
     return getInstancedGeometries(scene).map(({ geometry, material }) => {
       const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
@@ -536,6 +570,20 @@ function InstancedAsset({ src, folder, placements }) {
     <group>
       {instances.map((instance, index) => (
         <primitive key={`${src}-${index}`} object={instance} />
+      ))}
+      {collider && placements.map((placement, index) => (
+        <RigidBody
+          key={`${src}-collider-${index}`}
+          type="fixed"
+          colliders={false}
+          position={placement.position}
+          rotation={placement.rotation}
+        >
+          <CuboidCollider
+            args={collider.halfExtents.map((halfExtent) => halfExtent * placement.scale)}
+            position={[0, collider.centerY * placement.scale, 0]}
+          />
+        </RigidBody>
       ))}
     </group>
   );
@@ -781,6 +829,7 @@ export default function MedievalVillage({ playerPosition }) {
           rotation={prop.rotation}
           scale={prop.scale}
           castShadow={index === shadowMountainIndex}
+          collider={solidVillagePropColliders[prop.src]}
         />
       ))}
     </group>

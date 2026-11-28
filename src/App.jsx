@@ -235,7 +235,7 @@ function ContactArtifactIcon({ icon }) {
   );
 }
 
-function VillageSunlight({ playerPosition }) {
+function VillageSunlight({ playerPosition, paused }) {
   const lightRef = useRef(null);
   const shadowCenter = useRef({ x: Number.NaN, z: Number.NaN });
 
@@ -244,6 +244,8 @@ function VillageSunlight({ playerPosition }) {
     if (!light) return;
 
     light.shadow.autoUpdate = false;
+    if (paused) return;
+
     const x = Math.round(playerPosition.x / SHADOW_GRID_SIZE) * SHADOW_GRID_SIZE;
     const z = Math.round(playerPosition.z / SHADOW_GRID_SIZE) * SHADOW_GRID_SIZE;
 
@@ -301,7 +303,7 @@ function Scene({
       </Clouds>
       <hemisphereLight args={['#e9f4ff', '#56683c', 1.8]} />
       <ambientLight intensity={0.45} />
-      <VillageSunlight playerPosition={playerPosition} />
+      <VillageSunlight playerPosition={playerPosition} paused={paused} />
 
       <Physics gravity={[0, -9.81, 0]}>
         <Ground />
